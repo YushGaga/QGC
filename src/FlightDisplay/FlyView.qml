@@ -79,10 +79,25 @@ Item {
         bottomEdgeLeftInset:    _pipView.bottomEdgeLeftInset
     }
 
+//    FlyViewToolBar {
+//        id:         toolbar
+//        visible:    !QGroundControl.videoManager.fullScreen
+//    }
+    // ====================【修改 1】隐藏 QGC 原生顶部导航栏 ====================
+    // 原生 FlyViewToolBar（QGC logo 菜单 / MainStatusIndicator / GPS 等指示器）
+    // 与自定义顶部导航栏(topdaohanglan)样式重复，这里整体隐藏。
+    // 注意必须同时 height: 0：
+    //   下方 mapHolder.anchors.top = toolbar.bottom，
+    //   仅 visible:false 时工具栏仍占位，地图顶部会留下一条空白。
+    // 对象未销毁，mainWindow 告警弹窗里的
+    //   flyView.dropMainStatusIndicatorTool() → toolbar.dropMainStatusIndicatorTool()
+    // 调用链仍然有效，不会报错。
     FlyViewToolBar {
         id:         toolbar
-        visible:    !QGroundControl.videoManager.fullScreen
+        visible:    false   // 【修改 1】原为 !QGroundControl.videoManager.fullScreen
+        height:     0       // 【修改 1】新增：高度归 0，地图向上占满全窗口
     }
+    // ====================【修改 1 结束】=====================================
 
     Item {
         id:                 mapHolder

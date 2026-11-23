@@ -500,11 +500,11 @@ Item {
             confirmDialog.hideTrigger = Qt.binding(function() { return !showRTL })
             break;
         case actionChangeAlt:
-            confirmDialog.title = changeAltTitle
-            confirmDialog.message = changeAltMessage
-            confirmDialog.hideTrigger = Qt.binding(function() { return !showChangeAlt })
-            guidedValueSlider.visible = true
-            break;
+            confirmDialog.title = changeAltTitle   ///给通用确认弹窗设置标题文本（就是 “高度调节” 标题，字符串变量）
+            confirmDialog.message = changeAltMessage   ///给弹窗设置提示文字
+            confirmDialog.hideTrigger = Qt.binding(function() { return !showChangeAlt })   ///**绑定自动隐藏条件**,`hideTrigger` 是 QGC 这个 confirmDialog 组件的规则：当表达式返回 `true`，弹窗自动隐藏。
+            guidedValueSlider.visible = true   ///guidedValueSlider:刻度尺,把公共滑块控件（刻度尺）显示出来
+            break;   ///跳出这个 `case`
         case actionChangeLoiterRadius:
             confirmDialog.title = changeLoiterRadiusTitle
             confirmDialog.message = changeLoiterRadiusMessage

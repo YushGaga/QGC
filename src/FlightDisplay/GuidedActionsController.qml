@@ -29,6 +29,7 @@ Item {
     property var missionController
     property var confirmDialog
     property var guidedValueSlider
+    property var altitudeAdjustPopup                  // 引入新的高度输入弹窗
     property var fwdFlightGotoMapCircle
     property var orbitMapCircle
 
@@ -312,11 +313,20 @@ Item {
         }
         _outputState()
     }
+//    onShowChangeAltChanged: {
+//        if (_isGuidedActionsControllerLogEnabled()) {
+//            console.log("showChangeAlt", showChangeAlt)
+//        }
+//        _outputState()
+//    }
     onShowChangeAltChanged: {
         if (_isGuidedActionsControllerLogEnabled()) {
             console.log("showChangeAlt", showChangeAlt)
         }
         _outputState()
+        if (!showChangeAlt && altitudeAdjustPopup) {   // 高度调节条件不再满足
+            altitudeAdjustPopup.visible = false        // 自动隐藏弹窗
+        }
     }
     onShowROIChanged: {
         if (_isGuidedActionsControllerLogEnabled()) {
@@ -499,12 +509,24 @@ Item {
             }
             confirmDialog.hideTrigger = Qt.binding(function() { return !showRTL })
             break;
+//        case actionChangeAlt:
+//            confirmDialog.title = changeAltTitle   ///给通用确认弹窗设置标题文本（就是 “高度调节” 标题，字符串变量）
+//            confirmDialog.message = changeAltMessage   ///给弹窗设置提示文字
+//            confirmDialog.hideTrigger = Qt.binding(function() { return !showChangeAlt })   ///**绑定自动隐藏条件**,`hideTrigger` 是 QGC 这个 confirmDialog 组件的规则：当表达式返回 `true`，弹窗自动隐藏。
+//            guidedValueSlider.visible = true   ///guidedValueSlider:刻度尺,把公共滑块控件（刻度尺）显示出来
+//            break;   ///跳出这个 `case`
         case actionChangeAlt:
-            confirmDialog.title = changeAltTitle
-            confirmDialog.message = changeAltMessage
-            confirmDialog.hideTrigger = Qt.binding(function() { return !showChangeAlt })
-            guidedValueSlider.visible = true
-            break;
+            closeAll()                                              // 关闭刻度尺与通用确认弹窗
+            if (altitudeAdjustPopup) {                              // 弹窗引用有效才打开
+                altitudeAdjustPopup.currentAltitude = _activeVehicle ? _activeVehicle.altitudeRelative.value : 0  // 当前高度（应用单位）
+                altitudeAdjustPopup.minAltitude = _flyViewSettings.guidedMinimumAltitude.value   // 最小高度
+                altitudeAdjustPopup.maxAltitude = _flyViewSettings.guidedMaximumAltitude.value   // 最大高度
+                altitudeAdjustPopup.unitsLabel = QGroundControl.unitsConversion.appSettingsVerticalDistanceUnitsString  // 单位文字
+                altitudeAdjustPopup.reset()                         // 清空上次输入
+                altitudeAdjustPopup.visible = true                  // 显示弹窗
+            }
+            return                                                  // 直接返回，跳过末尾 confirmDialog.show()，避免通用确认弹窗弹出
+
         case actionChangeLoiterRadius:
             confirmDialog.title = changeLoiterRadiusTitle
             confirmDialog.message = changeLoiterRadiusMessage

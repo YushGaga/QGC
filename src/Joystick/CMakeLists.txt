@@ -85,6 +85,7 @@ CPMAddPackage(
 )
 
 target_compile_definitions(SDL2-static PRIVATE SDL_MAIN_HANDLED)
+#target_compile_definitions(SDL2::SDL2-static PRIVATE SDL_MAIN_HANDLED)
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE SDL2::SDL2-static)
 
 # Default list of config overrides - TODO: Add to Custom Build Options

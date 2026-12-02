@@ -179,7 +179,8 @@ Item {
         anchors.top:            parent.top
         z:                      QGroundControl.zOrderWidgets
         maxHeight:              parent.height - y - parentToolInsets.bottomEdgeLeftInset - _toolsMargin
-        visible:                !QGroundControl.videoManager.fullScreen
+//        visible:                !QGroundControl.videoManager.fullScreen
+        visible:false   //隐藏GCS原本“起飞/降落”按钮
 
         onDisplayPreFlightChecklist: {
             if (!preFlightChecklistLoader.active) {

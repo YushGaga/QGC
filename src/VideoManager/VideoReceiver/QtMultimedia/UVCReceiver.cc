@@ -76,9 +76,16 @@ void UVCReceiver::adjustAspectRatio()
 
     const QSize resolution = cameraFormat.resolution();
     if (resolution.isValid()) {
-        const qreal aspectRatio = resolution.width() / resolution.height();
-        const qreal height = height * aspectRatio;
-        _videoOutput->setHeight(height * aspectRatio);
+        // 宽高比 = width / height（显式转 qreal 避免整数除法）
+        const qreal aspectRatio = qreal(resolution.width()) / resolution.height();
+        // 从 Q_PROPERTY 读取当前显示宽度
+        const qreal currentWidth = _videoOutput->property("width").toReal();
+        if (currentWidth > 0) {
+            // 根据当前宽度和相机宽高比反算目标高度：height = width / aspectRatio
+            const qreal newHeight = currentWidth / aspectRatio;
+            // _videoOutput 是 QQuickVideoOutput*，无 C++ 成员 setHeight，通过 Q_PROPERTY 设置
+            _videoOutput->setProperty("height", newHeight);
+        }
     }
 }
 

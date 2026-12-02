@@ -126,6 +126,8 @@ endif()
 
 if(MSVC)
     set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT Embedded)
+    # 项目级 UTF-8 编译：让 MSVC 按 UTF-8 解释所有源文件（解决 C4819 编码警告）
+    add_compile_options(/utf-8)
 endif()
 
 if(CMAKE_CROSSCOMPILING)

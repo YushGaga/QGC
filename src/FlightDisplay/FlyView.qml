@@ -73,6 +73,12 @@ Item {
         toolbar.dropMainStatusIndicatorTool();
     }
 
+    //高度调节：定义Main可调用的函数
+    function dropHeightAdjustPopup(){
+        heightAdjustPopup.visible=!heightAdjustPopup.visible
+    }
+
+//    signal altVisible()
     QGCToolInsets {
         id:                     _toolInsets
         leftEdgeBottomInset:    _pipView.leftEdgeBottomInset
@@ -81,8 +87,10 @@ Item {
 
     FlyViewToolBar {
         id:         toolbar
-        visible:    !QGroundControl.videoManager.fullScreen
+        visible:    false   //原为 !QGroundControl.videoManager.fullScreen
+        height:     0       //高度归 0，地图向上占满全窗口
     }
+
 
     Item {
         id:                 mapHolder
@@ -109,9 +117,10 @@ Item {
 
         PipView {
             id:                     _pipView
-            anchors.left:           parent.left
-            anchors.bottom:         parent.bottom
-            anchors.margins:        _toolsMargin
+            //给视频画面定位（与左侧任务栏对齐）
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.leftMargin: lefttool.mainLefttoolVisible ? lefttool.mainLefttoolWidth + button1.mainLeftbuttonWidth + 7 : button1.mainLeftbuttonWidth + 7
             item1IsFullSettingsKey: "MainFlyWindowIsMap"
             item1:                  mapControl
             item2:                  QGroundControl.videoManager.hasVideo ? videoControl : null
@@ -158,13 +167,32 @@ Item {
             visible:                false
         }
 
+        //-- 高度调节专用输入弹窗（仅替代 actionChangeAlt 的刻度尺交互）
+        //   放在 Controller 之前定义，让 Controller 能安全引用它（Controller 里 altitudeAdjustPopup: heightAdjustPopup）
+        //   弹窗内部通过 globals.guidedControllerFlyView 反向访问 Controller，避免前向引用
+        AltitudeAdjustPopup {
+            id:heightAdjustPopup
+            z:QGroundControl.zOrderTopMost + 2
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.topMargin:_toolsMargin + ScreenTools.defaultFontPixelHeight
+            visible:false
+//            onVisibleChanged:{
+//                if(visible)
+//                {
+//                    altVisible()
+//                }
+//            }
+        }
+
+        //-- Guided actions controller（所有引导模式指令的大脑）
         GuidedActionsController {
             id:                 guidedActionsController
             missionController:  _missionController
-            guidedValueSlider:     _guidedValueSlider
+            guidedValueSlider:     guidedValueSlider            // QML property 绑定延迟求值，引用后面定义的 guidedValueSlider
+            altitudeAdjustPopup:  heightAdjustPopup            // 引用上面已定义的 heightAdjustPopup
         }
 
-        //-- Guided value slider (e.g. altitude)
+        //-- Guided value slider（刻度尺，供 Takeoff/Speed/Orbit/Pause 等非高度类功能使用）
         GuidedValueSlider {
             id:                 guidedValueSlider
             anchors.right:      parent.right
